@@ -1,0 +1,28 @@
+---
+import { getCollection } from "astro:content";
+import ArticleCard from "../../components/ArticleCard.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const daily = (await getCollection("daily")).sort(
+  (a, b) => Date.parse(b.data.reportDate || b.data.publishedAt || "") - Date.parse(a.data.reportDate || a.data.publishedAt || ""),
+);
+---
+
+<BaseLayout title="技术日报 - FlyingBlog">
+  <section class="hero">
+    <h1>技术日报</h1>
+    <p>按天整理值得关注的技术动态、工具更新和工程实践线索。</p>
+  </section>
+
+  <div class="article-list">
+    {daily.map((entry) => (
+      <ArticleCard
+        href={`/daily/${entry.slug}/`}
+        title={entry.data.title}
+        summary={entry.data.summary}
+        date={entry.data.reportDate || entry.data.publishedAt}
+        category={entry.data.category?.name}
+      />
+    ))}
+  </div>
+</BaseLayout>

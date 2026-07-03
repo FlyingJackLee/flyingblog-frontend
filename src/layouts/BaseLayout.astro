@@ -1,0 +1,39 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "FlyingBlog",
+  description = "个人技术博客与每日技术日报",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class="site-header-inner">
+          <a class="brand" href="/">FlyingBlog</a>
+          <nav class="nav" aria-label="主导航">
+            <a href="/daily/">技术日报</a>
+            <a href="/posts/">技术分享</a>
+          </nav>
+        </div>
+      </header>
+      <main class="page">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+---
+import { getCollection } from "astro:content";
+import ArticleCard from "../../components/ArticleCard.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("posts")).sort(
+  (a, b) => Date.parse(b.data.publishedAt || "") - Date.parse(a.data.publishedAt || ""),
+);
+---
+
+<BaseLayout title="技术分享 - FlyingBlog">
+  <section class="hero">
+    <h1>技术分享</h1>
+    <p>较完整的工程实践、架构设计和问题复盘。</p>
+  </section>
+
+  <div class="article-list">
+    {posts.map((entry) => (
+      <ArticleCard
+        href={`/posts/${entry.slug}/`}
+        title={entry.data.title}
+        summary={entry.data.summary}
+        date={entry.data.publishedAt}
+        category={entry.data.category?.name}
+      />
+    ))}
+  </div>
+</BaseLayout>

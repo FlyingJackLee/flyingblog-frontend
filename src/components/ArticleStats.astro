@@ -1,0 +1,53 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const apiBase = import.meta.env.PUBLIC_BACKEND_API_BASE || "";
+---
+
+<div class="stats-bar" data-article-stats data-slug={slug} data-api-base={apiBase}>
+  <button class="like-button" type="button" data-like-button data-liked="false">点赞 <span data-likes>0</span></button>
+  <span>浏览 <span data-views>0</span></span>
+  <span>读者 <span data-readers>0</span></span>
+</div>
+
+<script>
+  const containers = document.querySelectorAll("[data-article-stats]");
+
+  for (const container of containers) {
+    const slug = container.getAttribute("data-slug");
+    const apiBase = container.getAttribute("data-api-base") || "";
+    const likes = container.querySelector("[data-likes]");
+    const views = container.querySelector("[data-views]");
+    const readers = container.querySelector("[data-readers]");
+    const button = container.querySelector("[data-like-button]");
+
+    const endpoint = (path) => `${apiBase}${path}`;
+    const render = (data) => {
+      likes.textContent = String(data.likes_count ?? 0);
+      views.textContent = String(data.views_count ?? 0);
+      readers.textContent = String(data.readers_count ?? 0);
+      button.dataset.liked = data.liked ? "true" : "false";
+    };
+
+    fetch(endpoint(`/api/articles/${slug}/reactions`), { credentials: "include" })
+      .then((response) => response.json())
+      .then(render)
+      .catch(() => {});
+
+    navigator.sendBeacon?.(endpoint(`/api/articles/${slug}/view`), new Blob([], { type: "application/json" }));
+
+    button.addEventListener("click", async () => {
+      const liked = button.dataset.liked === "true";
+      const response = await fetch(endpoint(`/api/articles/${slug}/like`), {
+        method: liked ? "DELETE" : "POST",
+        credentials: "include",
+      });
+      if (response.ok) {
+        render(await response.json());
+      }
+    });
+  }
+</script>

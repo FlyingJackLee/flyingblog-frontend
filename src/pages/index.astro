@@ -1,0 +1,49 @@
+---
+import { getCollection } from "astro:content";
+import ArticleCard from "../components/ArticleCard.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("posts"))
+  .sort((a, b) => Date.parse(b.data.publishedAt || "") - Date.parse(a.data.publishedAt || ""))
+  .slice(0, 5);
+const daily = (await getCollection("daily"))
+  .sort((a, b) => Date.parse(b.data.reportDate || b.data.publishedAt || "") - Date.parse(a.data.reportDate || a.data.publishedAt || ""))
+  .slice(0, 5);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1>技术日报与工程实践笔记</h1>
+    <p>记录前端、云原生、工程效率和实际项目里的技术选择。</p>
+  </section>
+
+  <section>
+    <h2 class="section-title">最新日报</h2>
+    <div class="article-list">
+      {daily.map((entry) => (
+        <ArticleCard
+          href={`/daily/${entry.slug}/`}
+          title={entry.data.title}
+          summary={entry.data.summary}
+          date={entry.data.reportDate || entry.data.publishedAt}
+          category={entry.data.category?.name}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">技术分享</h2>
+    <div class="article-list">
+      {posts.map((entry) => (
+        <ArticleCard
+          href={`/posts/${entry.slug}/`}
+          title={entry.data.title}
+          summary={entry.data.summary}
+          date={entry.data.publishedAt}
+          category={entry.data.category?.name}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,36 @@
+---
+import { getCollection } from "astro:content";
+import ArticleCard from "../../components/ArticleCard.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const entries = [...(await getCollection("posts")), ...(await getCollection("daily"))];
+  const slugs = [...new Set(entries.map((entry) => entry.data.category?.slug).filter(Boolean))];
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const entries = [...(await getCollection("posts")), ...(await getCollection("daily"))]
+  .filter((entry) => entry.data.category?.slug === slug)
+  .sort((a, b) => Date.parse(b.data.publishedAt || b.data.reportDate || "") - Date.parse(a.data.publishedAt || a.data.reportDate || ""));
+const title = entries[0]?.data.category?.name || slug;
+---
+
+<BaseLayout title={`${title} - FlyingBlog`}>
+  <section class="hero">
+    <h1>{title}</h1>
+    <p>该栏目下的日报和技术分享。</p>
+  </section>
+
+  <div class="article-list">
+    {entries.map((entry) => (
+      <ArticleCard
+        href={`/${entry.collection === "daily" ? "daily" : "posts"}/${entry.slug}/`}
+        title={entry.data.title}
+        summary={entry.data.summary}
+        date={entry.data.reportDate || entry.data.publishedAt}
+        category={entry.data.category?.name}
+      />
+    ))}
+  </div>
+</BaseLayout>

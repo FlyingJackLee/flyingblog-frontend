@@ -1,0 +1,20 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  summary?: string;
+  date?: string;
+  category?: string;
+}
+
+const { href, title, summary, date, category } = Astro.props;
+---
+
+<article class="article-card">
+  <h2><a href={href}>{title}</a></h2>
+  <div class="meta">
+    {date && <span>{new Date(date).toLocaleDateString("zh-CN")}</span>}
+    {category && <span>{category}</span>}
+  </div>
+  {summary && <p class="summary">{summary}</p>}
+</article>

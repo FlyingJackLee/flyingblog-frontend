@@ -1,0 +1,34 @@
+---
+import { getCollection } from "astro:content";
+import ArticleStats from "../../components/ArticleStats.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const daily = await getCollection("daily");
+  return daily.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+---
+
+<BaseLayout title={`${entry.data.title} - FlyingBlog`} description={entry.data.seoDescription || entry.data.summary}>
+  <article class="article">
+    <header class="article-header">
+      <h1>{entry.data.title}</h1>
+      <div class="meta">
+        {entry.data.reportDate && <span>{new Date(entry.data.reportDate).toLocaleDateString("zh-CN")}</span>}
+        {entry.data.category?.name && <span>{entry.data.category.name}</span>}
+        {entry.data.authors?.map((author) => <span>{author}</span>)}
+      </div>
+      {entry.data.summary && <p class="summary">{entry.data.summary}</p>}
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <ArticleStats slug={entry.slug} />
+  </article>
+</BaseLayout>
